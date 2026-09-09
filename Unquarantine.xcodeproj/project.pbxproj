@@ -7,14 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		8A4B5C6D7E8F901122334401 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334301 /* main.swift */; };
+		8A4B5C6D7E8F901122334401 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334301 /* AppDelegate.swift */; };
 		8A4B5C6D7E8F901122334402 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334302 /* Assets.xcassets */; };
 		8A4B5C6D7E8F901122334403 /* AppIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334303 /* AppIcon.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		8A4B5C6D7E8F901122334201 /* Unquarantine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Unquarantine.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		8A4B5C6D7E8F901122334301 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/main.swift; sourceTree = SOURCE_ROOT; };
+		8A4B5C6D7E8F901122334301 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Unquarantine/AppDelegate.swift; sourceTree = SOURCE_ROOT; };
 		8A4B5C6D7E8F901122334302 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Unquarantine/Assets.xcassets; sourceTree = SOURCE_ROOT; };
 		8A4B5C6D7E8F901122334303 /* AppIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Unquarantine/Resources/AppIcon.png; sourceTree = SOURCE_ROOT; };
 		8A4B5C6D7E8F901122334304 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = SOURCE_ROOT; };
@@ -34,7 +34,7 @@
 		8A4B5C6D7E8F901122334101 = {
 			isa = PBXGroup;
 			children = (
-				8A4B5C6D7E8F901122334301 /* main.swift */,
+				8A4B5C6D7E8F901122334301 /* AppDelegate.swift */,
 				8A4B5C6D7E8F901122334302 /* Assets.xcassets */,
 				8A4B5C6D7E8F901122334303 /* AppIcon.png */,
 				8A4B5C6D7E8F901122334304 /* Info.plist */,
@@ -121,7 +121,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8A4B5C6D7E8F901122334401 /* main.swift in Sources */,
+				8A4B5C6D7E8F901122334401 /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
