@@ -9,15 +9,14 @@
 /* Begin PBXBuildFile section */
 		8A4B5C6D7E8F901122334401 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334301 /* AppDelegate.swift */; };
 		8A4B5C6D7E8F901122334402 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334302 /* Assets.xcassets */; };
-		8A4B5C6D7E8F901122334403 /* AppIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = 8A4B5C6D7E8F901122334303 /* AppIcon.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		8A4B5C6D7E8F901122334201 /* Unquarantine.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Unquarantine.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		8A4B5C6D7E8F901122334301 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Unquarantine/AppDelegate.swift; sourceTree = SOURCE_ROOT; };
-		8A4B5C6D7E8F901122334302 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Unquarantine/Assets.xcassets; sourceTree = SOURCE_ROOT; };
-		8A4B5C6D7E8F901122334303 /* AppIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Unquarantine/Resources/AppIcon.png; sourceTree = SOURCE_ROOT; };
+		8A4B5C6D7E8F901122334301 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		8A4B5C6D7E8F901122334302 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8A4B5C6D7E8F901122334304 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = SOURCE_ROOT; };
+		8A4B5C6D7E8F901122334305 /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -34,9 +33,8 @@
 		8A4B5C6D7E8F901122334101 = {
 			isa = PBXGroup;
 			children = (
-				8A4B5C6D7E8F901122334301 /* AppDelegate.swift */,
-				8A4B5C6D7E8F901122334302 /* Assets.xcassets */,
-				8A4B5C6D7E8F901122334303 /* AppIcon.png */,
+				8A4B5C6D7E8F901122334110 /* Unquarantine */,
+				8A4B5C6D7E8F901122334111 /* Config */,
 				8A4B5C6D7E8F901122334304 /* Info.plist */,
 				8A4B5C6D7E8F901122334102 /* Products */,
 			);
@@ -48,6 +46,23 @@
 				8A4B5C6D7E8F901122334201 /* Unquarantine.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		8A4B5C6D7E8F901122334110 /* Unquarantine */ = {
+			isa = PBXGroup;
+			children = (
+				8A4B5C6D7E8F901122334301 /* AppDelegate.swift */,
+				8A4B5C6D7E8F901122334302 /* Assets.xcassets */,
+			);
+			path = Unquarantine;
+			sourceTree = "<group>";
+		};
+		8A4B5C6D7E8F901122334111 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				8A4B5C6D7E8F901122334305 /* Version.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -110,7 +125,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				8A4B5C6D7E8F901122334402 /* Assets.xcassets in Resources */,
-				8A4B5C6D7E8F901122334403 /* AppIcon.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -237,12 +251,13 @@
 		};
 		8A4B5C6D7E8F901122334903 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8A4B5C6D7E8F901122334305 /* Version.xcconfig */;
 			buildSettings = {
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -250,7 +265,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.5;
+				MARKETING_VERSION = 1.0.8;
 				OTHER_SWIFT_FLAGS = "-parse-as-library";
 				PRODUCT_BUNDLE_IDENTIFIER = ee.music.unquarantine;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -263,12 +278,13 @@
 		};
 		8A4B5C6D7E8F901122334904 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8A4B5C6D7E8F901122334305 /* Version.xcconfig */;
 			buildSettings = {
 				ARCHS = arm64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 9;
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -276,7 +292,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.5;
+				MARKETING_VERSION = 1.0.8;
 				OTHER_SWIFT_FLAGS = "-parse-as-library";
 				PRODUCT_BUNDLE_IDENTIFIER = ee.music.unquarantine;
 				PRODUCT_NAME = "$(TARGET_NAME)";
