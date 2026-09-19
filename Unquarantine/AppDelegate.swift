@@ -10,7 +10,7 @@ final class MessageWindowController: NSObject, NSWindowDelegate {
     init(title: String, message: String, completion: @escaping () -> Void) {
         self.completion = completion
         window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 560, height: 210),
+            contentRect: NSRect(x: 0, y: 0, width: 420, height: 160),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -24,6 +24,7 @@ final class MessageWindowController: NSObject, NSWindowDelegate {
         let content = NSView(frame: window.contentView!.bounds)
         let messageLabel = NSTextField(wrappingLabelWithString: message)
         messageLabel.font = .systemFont(ofSize: 14)
+        messageLabel.alignment = .center
         messageLabel.maximumNumberOfLines = 0
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
 
@@ -34,11 +35,13 @@ final class MessageWindowController: NSObject, NSWindowDelegate {
         content.addSubview(messageLabel)
         content.addSubview(closeButton)
         NSLayoutConstraint.activate([
-            messageLabel.topAnchor.constraint(equalTo: content.topAnchor, constant: 28),
-            messageLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 28),
-            messageLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -28),
-            closeButton.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -24),
-            closeButton.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -28)
+            messageLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            messageLabel.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            messageLabel.leadingAnchor.constraint(greaterThanOrEqualTo: content.leadingAnchor, constant: 16),
+            messageLabel.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -16),
+            messageLabel.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -32),
+            closeButton.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -14),
+            closeButton.centerXAnchor.constraint(equalTo: content.centerXAnchor)
         ])
         window.contentView = content
     }
