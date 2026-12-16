@@ -156,11 +156,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let name = url.deletingPathExtension().lastPathComponent
         do {
             let found = try await Task.detached {
-                try await Self.hasQuarantineAttribute(in: url)
+                let found = try await Self.hasQuarantineAttribute(in: url)
+                if found {
+                    try Self.removeQuarantine(from: url)
+                }
+                return found
             }.value
             let message: String
             if found {
-                try removeQuarantine(from: url)
                 message = String(localized: "App “\(name)” is out of quarantine")
             } else {
                 message = String(localized: "App “\(name)” was not in quarantine")
@@ -205,7 +208,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return !output.isEmpty
     }
 
-    private func removeQuarantine(from url: URL) throws {
+    nonisolated private static func removeQuarantine(from url: URL) throws {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
         process.arguments = ["-dr", "com.apple.quarantine", url.path]
