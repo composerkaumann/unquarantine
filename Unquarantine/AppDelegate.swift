@@ -21,25 +21,31 @@ final class MessageWindowController: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
 
-        let content = NSView(frame: window.contentView!.bounds)
-        let messageLabel = NSTextField(wrappingLabelWithString: message)
-        messageLabel.font = .systemFont(ofSize: 14)
-        messageLabel.alignment = .center
-        messageLabel.maximumNumberOfLines = 0
-        messageLabel.translatesAutoresizingMaskIntoConstraints = false
+        let content = NSView(frame: window.contentLayoutRect)
+        let scrollView = NSTextView.scrollableTextView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.drawsBackground = false
+        scrollView.borderType = .noBorder
+        scrollView.autohidesScrollers = true
+        if let textView = scrollView.documentView as? NSTextView {
+            textView.isEditable = false
+            textView.drawsBackground = false
+            textView.font = .preferredFont(forTextStyle: .body)
+            textView.string = message
+            textView.alignment = .center
+        }
 
         let closeButton = NSButton(title: "Close", target: self, action: #selector(closeWindow))
         closeButton.keyEquivalent = "\r"
         closeButton.translatesAutoresizingMaskIntoConstraints = false
 
-        content.addSubview(messageLabel)
+        content.addSubview(scrollView)
         content.addSubview(closeButton)
         NSLayoutConstraint.activate([
-            messageLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
-            messageLabel.centerYAnchor.constraint(equalTo: content.centerYAnchor),
-            messageLabel.leadingAnchor.constraint(greaterThanOrEqualTo: content.leadingAnchor, constant: 16),
-            messageLabel.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -16),
-            messageLabel.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -32),
+            scrollView.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
+            scrollView.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            scrollView.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
+            scrollView.bottomAnchor.constraint(equalTo: closeButton.topAnchor, constant: -12),
             closeButton.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -14),
             closeButton.centerXAnchor.constraint(equalTo: content.centerXAnchor)
         ])
@@ -49,7 +55,7 @@ final class MessageWindowController: NSObject, NSWindowDelegate {
     func show() {
         window.center()
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
     }
 
     @objc private func closeWindow() {
@@ -65,6 +71,7 @@ final class MessageWindowController: NSObject, NSWindowDelegate {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var isChecking = false
     private var messageWindowController: MessageWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -112,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func chooseApplication(_ sender: Any?) {
+        guard !isChecking else { return }
         showOpenPanel()
     }
 
@@ -120,7 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showOpenPanel() {
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
 
         let panel = NSOpenPanel()
         panel.title = "Choose an app to remove from quarantine"
@@ -137,49 +145,64 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        process([url])
+        isChecking = true
+        Task {
+            defer { isChecking = false }
+            await process(url)
+        }
     }
 
-    private func process(_ urls: [URL]) {
-        let uniqueURLs = Array(Set(urls.map(\.standardizedFileURL)))
-        var messages: [String] = []
-        var failures: [String] = []
-
-        for url in uniqueURLs {
-            let name = url.deletingPathExtension().lastPathComponent
-
-            do {
-                if try hasQuarantineAttribute(in: url) {
-                    try removeQuarantine(from: url)
-                    messages.append("App \"\(name)\" is out of quarantine")
-                } else {
-                    messages.append("App \"\(name)\" was not in quarantine")
-                }
-            } catch {
-                failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+    private func process(_ url: URL) async {
+        let name = url.deletingPathExtension().lastPathComponent
+        do {
+            let found = try await Task.detached {
+                try await Self.hasQuarantineAttribute(in: url)
+            }.value
+            let message: String
+            if found {
+                try removeQuarantine(from: url)
+                message = String(localized: "App “\(name)” is out of quarantine")
+            } else {
+                message = String(localized: "App “\(name)” was not in quarantine")
             }
+            showMessageAndTerminate(title: "Unquarantine", message: message)
+        } catch {
+            showMessageAndTerminate(
+                title: String(localized: "Could not check or remove quarantine"),
+                message: "\(url.lastPathComponent): \(error.localizedDescription)"
+            )
         }
-
-        if failures.isEmpty == false {
-            showMessageAndTerminate(title: "Could not check or remove quarantine", message: failures.joined(separator: "\n"))
-            return
-        }
-
-        showMessageAndTerminate(title: "Unquarantine", message: messages.joined(separator: "\n"))
     }
 
-    private func hasQuarantineAttribute(in url: URL) throws -> Bool {
+    nonisolated private static func hasQuarantineAttribute(in url: URL) async throws -> Bool {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
         process.arguments = ["-r", "-p", "com.apple.quarantine", url.path]
 
         let outputPipe = Pipe()
         process.standardOutput = outputPipe
-        process.standardError = FileHandle.nullDevice
+        let diagnostics = Pipe()
+        process.standardError = diagnostics
         try process.run()
+        let reader = Task.detached {
+            diagnostics.fileHandleForReading.readDataToEndOfFile()
+        }
         let output = outputPipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        return output.isEmpty == false
+        // xattr reports a missing attribute for each unmarked bundle entry.
+        let errors = String(decoding: await reader.value, as: UTF8.self).split(separator: "\n")
+        let onlyMissing = !errors.isEmpty && errors.allSatisfy {
+            $0.hasSuffix(": No such xattr: com.apple.quarantine")
+        }
+        guard process.terminationReason == .exit,
+              process.terminationStatus == 0 || (process.terminationStatus == 1 && onlyMissing) else {
+            throw NSError(
+                domain: "Unquarantine",
+                code: Int(process.terminationStatus),
+                userInfo: [NSLocalizedDescriptionKey: String(localized: "The quarantine check was inconclusive.")]
+            )
+        }
+        return !output.isEmpty
     }
 
     private func removeQuarantine(from url: URL) throws {
@@ -198,7 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             throw NSError(
                 domain: "Unquarantine",
                 code: Int(process.terminationStatus),
-                userInfo: [NSLocalizedDescriptionKey: message?.isEmpty == false ? message! : "xattr exited with status \(process.terminationStatus)"]
+                userInfo: [NSLocalizedDescriptionKey: message.flatMap { $0.isEmpty ? nil : $0 } ?? "xattr exited with status \(process.terminationStatus)"]
             )
         }
     }

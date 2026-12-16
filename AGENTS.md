@@ -9,4 +9,4 @@ This directory is a local mirror of the ChatGPT project “unquarantine”.
 
 ## Project instructions
 
-This project has no custom instructions.
+After every version change, verify the build, commit the version and related changes, push to GitHub (origin), and verify the remote commit. Exclude unrelated local edits.
